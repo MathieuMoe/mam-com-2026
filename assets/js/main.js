@@ -178,7 +178,7 @@ addEventListener('scroll', () => {
     $('.progress').style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`;
 }, { passive: true });
 const nowN = $('[data-now-n]'), nowT = $('[data-now-t]'), nowWrap = $('.nav-now');
-const numbers = { top: '00', manifesto: '01', services: '02', nabbu: '03', eduverse: '04', suite: '04b', work: '05', journey: '06', method: '07', skills: '08', ask: '09', contact: '10' };
+const numbers = { top: '00', manifesto: '01', services: '02', nabbu: '03', iassistant: '03b', eduverse: '04', suite: '04b', work: '05', journey: '06', method: '07', skills: '08', ask: '09', contact: '10' };
 const seen = new Set();
 const secIo = new IntersectionObserver((entries) => entries.forEach((en) => {
     if (!en.isIntersecting) return;

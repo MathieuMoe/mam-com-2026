@@ -25,6 +25,16 @@ DirectoryIndex index.php index.html
     # /es  /en  /fr  → index.php?lang=xx (query string kept for ?c=slug)
     RewriteRule ^(es|en|fr)$ $1/ [R=301,L]
     RewriteRule ^(es|en|fr)/$ index.php?lang=$1 [QSA,L]
+
+    # My IAssistant product page (+ /my-iassistant-pro: link from the free WordPress plugin)
+    RewriteRule ^(es|en|fr)/my-iassistant/?$ my-iassistant.php?lang=$1 [QSA,L]
+    RewriteRule ^(es|en|fr)/my-iassistant/pricing/?$ my-iassistant.php?lang=$1&view=pricing [QSA,L]
+    RewriteRule ^my-iassistant(-pro)?/?$ my-iassistant.php [QSA,L]
+
+    # My IA Doctor product page (+ /my-ia-doctor-pro: link from the free WordPress plugin)
+    RewriteRule ^(es|en|fr)/my-ia-doctor/?$ my-ia-doctor.php?lang=$1 [QSA,L]
+    RewriteRule ^(es|en|fr)/my-ia-doctor/pricing/?$ my-ia-doctor.php?lang=$1&view=pricing [QSA,L]
+    RewriteRule ^my-ia-doctor(-pro)?/?$ my-ia-doctor.php [QSA,L]
 </IfModule>
 
 # Never serve these (anywhere, /old_v1-02/ included)

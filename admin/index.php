@@ -33,6 +33,13 @@ if (empty($_SESSION['admin']) && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' &
     } elseif (!empty($c['admin_password_hash']) && password_verify((string)$_POST['password'], $c['admin_password_hash'])) {
         session_regenerate_id(true);
         $_SESSION['admin'] = true;
+        $_SESSION['role'] = 'admin';
+        header('Location: ./');
+        exit;
+    } elseif (!empty($c['visitor_password_hash']) && password_verify((string)$_POST['password'], $c['visitor_password_hash'])) {
+        session_regenerate_id(true);
+        $_SESSION['admin'] = true;
+        $_SESSION['role'] = 'visitor';
         header('Location: ./');
         exit;
     } else {
@@ -40,9 +47,10 @@ if (empty($_SESSION['admin']) && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' &
     }
 }
 $logged = !empty($_SESSION['admin']);
+$role = $_SESSION['role'] ?? 'admin';
 
 // ---------- Acciones ----------
-if ($logged && $pdo && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+if ($logged && $role === 'admin' && $pdo && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!hash_equals($csrf, (string)($_POST['csrf'] ?? ''))) { http_response_code(403); exit('CSRF'); }
     $action = $_POST['action'] ?? '';
     try {
@@ -96,6 +104,7 @@ if ($logged && $pdo && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 }
 
 $TABS = ['overview' => 'Resumen', 'live' => 'En directo', 'journeys' => 'Recorridos', 'map' => 'Mapa', 'mouse' => 'Ratón', 'messages' => 'Mensajes', 'links' => 'Enlaces reclutador', 'questions' => 'IA', 'cv' => 'CV'];
+if ($role === 'visitor') { $TABS = array_diff_key($TABS, array_flip(['messages', 'links', 'cv'])); }
 $tab = array_key_exists($_GET['tab'] ?? '', $TABS) ? $_GET['tab'] : 'overview';
 $days = in_array((int)($_GET['days'] ?? 30), [1, 7, 30, 90, 365], true) ? (int)($_GET['days'] ?? 30) : 30;
 $since = date('Y-m-d H:i:s', time() - $days * 86400);
@@ -159,7 +168,7 @@ $hidden = fn(string $t) => '<input type="hidden" name="csrf" value="' . $csrf . 
 <main class="login"><div class="card"><h1>Sin base de datos</h1><p>Revisa api/config.php del sitio principal.</p></div></main>
 <?php else: ?>
 <header class="top">
-    <a href="./" class="brand"><b>mam-com</b> · panel</a>
+    <a href="./" class="brand"><b>mam-com</b> · panel<?= $role === 'visitor' ? ' <small class="note">(acceso visitor, solo lectura)</small>' : '' ?></a>
     <nav>
         <?php foreach ($TABS as $k => $label): ?>
         <a href="?tab=<?= $k ?>&amp;days=<?= $days ?>"<?= $tab === $k ? ' aria-current="page"' : '' ?>><?= $label ?><?= $k === 'messages' && $unread ? " <em>$unread</em>" : '' ?></a>

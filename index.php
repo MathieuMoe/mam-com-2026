@@ -30,6 +30,8 @@ $S = strings($lang)['s'];
 $UI = strings($lang)['ui'];
 $C = t_all($lang);                                // toolbox, assistant, recruiter, privacy texts
 $X = (require APP_DIR . '/i18n/extra.php')[$lang];
+$IA = (require APP_DIR . '/i18n/iassistant.php')[$lang];
+$ID = (require APP_DIR . '/i18n/iadoctor.php')[$lang];
 $p = require APP_DIR . '/profile.php';
 $base = v2_url();
 $canonical = $base . '/' . $lang . '/';
@@ -96,7 +98,7 @@ $works = [
     ['w4', 2, ['WordPress', 'Prestashop', 'SEO', 'Marketing'], 'sites'],
     ['w5', 7, ['Illustrator', 'InDesign', 'After Effects', 'Lightroom'], 'brand'],
 ];
-$sections = ['manifesto', 'services', 'nabbu', 'eduverse', 'suite', 'work', 'journey', 'method', 'skills', 'ask', 'contact'];
+$sections = ['manifesto', 'services', 'nabbu', 'iassistant', 'iadoctor', 'eduverse', 'suite', 'work', 'journey', 'method', 'skills', 'ask', 'contact'];
 $W = $C['work'];
 $NB = $X['nabbu'];
 // Nabbü screenshots: drop images in assets/img/nabbu/ (01-dashboard.webp, 02-alumnos.webp…), they appear automatically
@@ -214,7 +216,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
                 <?php foreach ($sections as $i => $id): ?>
                 <a href="#<?= $id ?>" class="mc" data-mc="<?= $i ?>" tabindex="-1" style="--k:<?= $i ?>;--c:var(--s<?= ($i % 7) + 1 ?>)">
                     <span class="mc-n"><?= sprintf('%02d', $i + 1) ?></span>
-                    <span class="mc-glyph"><?= ['◐', '✦', '🎓', '◆', '▦', '▲', '➝', '⬡', '✺', '❖', '✉'][$i] ?></span>
+                    <span class="mc-glyph"><?= ['◐', '✦', '🎓', '✳', '✚', '◆', '▦', '▲', '➝', '⬡', '✺', '❖', '✉'][$i] ?? '•' ?></span>
                     <b><?= $e($X['sec'][$id]) ?></b>
                     <small><?= $e($X['secd'][$id]) ?></small>
                     <span class="mc-go" aria-hidden="true">→</span>
@@ -426,6 +428,72 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
         </div>
     </div>
     <dialog class="nb-lightbox" data-nb-lightbox><img alt=""><p></p><form method="dialog"><button class="round-btn" aria-label="<?= $e($X['close']) ?>">✕</button></form></dialog>
+</section>
+
+<!-- ============ 03b MY IASSISTANT: WordPress AI plugin ============ -->
+<section class="section iax" id="iassistant" data-label="section#iassistant">
+    <div class="wrap">
+        <div class="nb-grid">
+            <div class="nb-copy">
+                <p class="eyebrow"><span>03b</span> <?= $e($IA['kicker']) ?></p>
+                <h2 class="title" data-split><?= $em($IA['title']) ?></h2>
+                <p class="sub"><?= $e($IA['sub']) ?></p>
+                <ul class="nb-modules" data-stagger><?php foreach ($IA['modules'] as $i => $m): ?><li style="--c:var(--s<?= ($i % 7) + 1 ?>)"><?= $e($m) ?></li><?php endforeach; ?></ul>
+                <div class="iax-cta">
+                    <a href="<?= $e($B . '/' . $lang . '/my-iassistant/' . $recQs) ?>" class="btn btn-rainbow magnetic" data-track="iassistant_page" data-cursor="Go"><span class="btn-txt" data-text="<?= $e($IA['cta']) ?>"><?= $e($IA['cta']) ?></span><span class="btn-ico" aria-hidden="true">→</span></a>
+                    <a href="#contact" class="btn btn-ghost magnetic" data-track="iassistant_demo"><span class="btn-txt" data-text="<?= $e($IA['cta2']) ?>"><?= $e($IA['cta2']) ?></span><span class="btn-ico" aria-hidden="true">↓</span></a>
+                </div>
+            </div>
+            <div class="iax-side">
+                <div class="iax-chat" data-in aria-hidden="true">
+                    <div class="iax-head"><span class="iax-av">L</span><div><b><?= $e($IA['chat']['name']) ?></b><small><i></i><?= $e($IA['chat']['status']) ?></small></div><span class="iax-a11y" title="<?= $e($IA['chat']['a11y']) ?>">♿</span></div>
+                    <div class="iax-body">
+                        <p class="iax-msg iax-user"><?= $e($IA['chat']['q']) ?></p>
+                        <p class="iax-msg iax-bot"><?= preg_replace('/\*\*(.+?)\*\*/', '<b>$1</b>', $e($IA['chat']['a'])) ?><span class="iax-btn"><?= $e($IA['chat']['btn']) ?></span></p>
+                    </div>
+                    <div class="iax-input"><span><?= $e($IA['chat']['ph']) ?></span><i>🎙</i><b>➤</b></div>
+                </div>
+                <div class="nb-role" data-in>
+                    <h3><?= $e($IA['role']) ?></h3>
+                    <ol><?php foreach ($IA['points'] as $i => $pt): ?><li style="--c:var(--s<?= [6, 4, 2, 7][$i] ?? 5 ?>)"><span><?= sprintf('%02d', $i + 1) ?></span><?= $e($pt) ?></li><?php endforeach; ?></ol>
+                    <div class="chips nb-stack"><?php foreach ($IA['stack'] as $st): ?><span><?= $e($st) ?></span><?php endforeach; ?></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ 03c MY IA DOCTOR: WordPress AI troubleshooting plugin ============ -->
+<section class="section iax" id="iadoctor" data-label="section#iadoctor">
+    <div class="wrap">
+        <div class="nb-grid">
+            <div class="nb-copy">
+                <p class="eyebrow"><span>03c</span> <?= $e($ID['kicker']) ?></p>
+                <h2 class="title" data-split><?= $em($ID['title']) ?></h2>
+                <p class="sub"><?= $e($ID['sub']) ?></p>
+                <ul class="nb-modules" data-stagger><?php foreach ($ID['modules'] as $i => $m): ?><li style="--c:var(--s<?= (($i + 3) % 7) + 1 ?>)"><?= $e($m) ?></li><?php endforeach; ?></ul>
+                <div class="iax-cta">
+                    <a href="<?= $e($B . '/' . $lang . '/my-ia-doctor/' . $recQs) ?>" class="btn btn-rainbow magnetic" data-track="iadoctor_page" data-cursor="Go"><span class="btn-txt" data-text="<?= $e($ID['cta']) ?>"><?= $e($ID['cta']) ?></span><span class="btn-ico" aria-hidden="true">→</span></a>
+                    <a href="#contact" class="btn btn-ghost magnetic" data-track="iadoctor_demo"><span class="btn-txt" data-text="<?= $e($ID['cta2']) ?>"><?= $e($ID['cta2']) ?></span><span class="btn-ico" aria-hidden="true">↓</span></a>
+                </div>
+            </div>
+            <div class="iax-side">
+                <div class="iax-chat" data-in aria-hidden="true">
+                    <div class="iax-head"><span class="iax-av">🩺</span><div><b><?= $e($ID['chat']['name']) ?></b><small><i></i><?= $e($ID['chat']['status']) ?></small></div><span class="iax-a11y" title="<?= $e($ID['chat']['a11y']) ?>">↶</span></div>
+                    <div class="iax-body">
+                        <p class="iax-msg iax-user"><?= $e($ID['chat']['q']) ?></p>
+                        <p class="iax-msg iax-bot"><?= preg_replace('/\*\*(.+?)\*\*/', '<b>$1</b>', $e($ID['chat']['a'])) ?><span class="iax-btn"><?= $e($ID['chat']['btn']) ?></span></p>
+                    </div>
+                    <div class="iax-input"><span><?= $e($ID['chat']['ph']) ?></span><i>⚡</i><b>➤</b></div>
+                </div>
+                <div class="nb-role" data-in>
+                    <h3><?= $e($ID['role']) ?></h3>
+                    <ol><?php foreach ($ID['points'] as $i => $pt): ?><li style="--c:var(--s<?= [3, 5, 1, 6][$i] ?? 5 ?>)"><span><?= sprintf('%02d', $i + 1) ?></span><?= $e($pt) ?></li><?php endforeach; ?></ol>
+                    <div class="chips nb-stack"><?php foreach ($ID['stack'] as $st): ?><span><?= $e($st) ?></span><?php endforeach; ?></div>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
 
 <!-- ============ 04 EDUVERSE ============ -->

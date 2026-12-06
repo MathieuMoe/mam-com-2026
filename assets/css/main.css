@@ -134,7 +134,7 @@ kbd { font: 600 .72em var(--mono); padding: .1em .45em; border-radius: 6px; bord
 .nav-now-n { color: var(--ink); font-weight: 700; } .nav-now-n::after { content: " /"; color: var(--mute); }
 .nav-now-t { display: inline-block; transition: translate .5s var(--ease), opacity .5s; }
 .nav-now.is-swap .nav-now-t { translate: 0 -120%; opacity: 0; transition: none; }
-.nav-tools { display: flex; align-items: center; gap: .35rem; }
+.nav-tools { display: flex; align-items: center; gap: .35rem; grid-column: 3; justify-self: end; }
 .status-pill { display: inline-flex; align-items: center; gap: .45rem; padding: .38rem .75rem; border-radius: 99px; font-size: .78rem; font-weight: 600; color: #08130c; background: var(--s4); }
 .status-pill i { width: 7px; height: 7px; border-radius: 50%; background: #0b5d2a; animation: pulse 2s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 #0b5d2a99; } 70% { box-shadow: 0 0 0 8px #0b5d2a00; } }
@@ -205,6 +205,12 @@ kbd { font: 600 .72em var(--mono); padding: .1em .45em; border-radius: 6px; bord
 .menu-list a:hover .mi-d, .menu-list a.is-on .mi-d { opacity: 1; translate: 0 0; }
 .menu-stage { position: relative; height: min(56vh, 480px); perspective: 1400px; display: grid; place-items: center; }
 .menu-cyl { position: relative; width: 220px; height: 300px; transform-style: preserve-3d; transform: rotateX(-8deg) rotateY(var(--ry, 0deg)); transition: transform 1s var(--ease); }
+/* Rayon calculé selon le nombre de cartes (--n) : 220 px de large + 22 px d'écart, pour qu'elles ne se chevauchent jamais.
+   Le cylindre recule d'autant, donc la carte de face garde la même taille qu'avant (375 px). */
+@supports (width: calc(1px / tan(10deg))) {
+    .menu-cyl { --mc-r: max(375px, calc(121px / tan(180deg / var(--n, 10)))); transform: translateZ(calc(375px - var(--mc-r))) rotateX(-8deg) rotateY(var(--ry, 0deg)); scale: .86; }
+    .menu-cyl .mc { transform: rotateY(calc(var(--k) * 360deg / var(--n, 10))) translateZ(var(--mc-r)); }
+}
 .mc { position: absolute; inset: 0; padding: 1.4rem; border-radius: 26px; display: flex; flex-direction: column; gap: .4rem; color: #fff; backface-visibility: hidden;
     background: radial-gradient(120% 90% at 20% 0%, color-mix(in oklab, var(--c) 85%, #fff), var(--c) 45%, color-mix(in oklab, var(--c) 55%, #000));
     box-shadow: 0 30px 60px -30px #000c, inset 0 0 0 1px #ffffff40; transform: rotateY(calc(var(--k) * 360deg / var(--n, 10))) translateZ(375px); }
@@ -976,5 +982,30 @@ html, body { overflow-x: clip; }
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-@media (max-height: 760px) and (min-width: 1001px) { .menu-cyl { scale: .8; } }
-@media (max-height: 640px) and (min-width: 1001px) { .menu-cyl { scale: .66; } }
+@media (max-height: 760px) and (min-width: 1001px) { .menu-cyl { scale: .7; } }
+@media (max-height: 640px) and (min-width: 1001px) { .menu-cyl { scale: .58; } }
+
+/* ===================== 03b My IAssistant ===================== */
+.iax .sub { margin-top: 1.4rem; }
+.iax-cta { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2rem; }
+.iax-side { display: grid; gap: 1.4rem; }
+.iax-chat { position: relative; max-width: 420px; justify-self: center; width: 100%; border-radius: 26px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; transform: perspective(1200px) rotateY(-8deg) rotateX(4deg); transition: transform .8s var(--ease); }
+.iax-chat:hover { transform: none; }
+.iax-chat::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: var(--ring); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spin 6s linear infinite; pointer-events: none; }
+.iax-head { display: flex; align-items: center; gap: .75rem; padding: 1rem 1.1rem; background: linear-gradient(135deg, #0E7F7E, #1EC8FF); color: #fff; }
+.iax-head b { display: block; font-size: .95rem; letter-spacing: -.01em; }
+.iax-head small { display: flex; align-items: center; gap: .35rem; font-size: .75rem; opacity: .9; }
+.iax-head small i { width: 7px; height: 7px; border-radius: 50%; background: #34E089; box-shadow: 0 0 0 3px #34E08944; }
+.iax-av { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: #ffffff33; }
+.iax-a11y { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #ffffff26; font-size: 1rem; }
+.iax-body { display: grid; gap: .7rem; padding: 1.1rem; background: var(--bg-2); }
+.iax-msg { max-width: 86%; padding: .75rem .95rem; border-radius: 18px; font-size: .9rem; line-height: 1.45; }
+.iax-user { justify-self: end; background: #0E7F7E; color: #fff; border-bottom-right-radius: 6px; }
+.iax-bot { background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+.iax-btn { display: inline-block; margin-top: .6rem; padding: .45rem .9rem; border-radius: 99px; background: #0E7F7E; color: #fff; font-weight: 700; font-size: .82rem; }
+.iax-input { display: flex; align-items: center; gap: .5rem; padding: .8rem 1rem; border-top: 1px solid var(--line); background: var(--card); font-size: .85rem; color: var(--mute); }
+.iax-input span { flex: 1; padding: .55rem .8rem; border-radius: 99px; border: 1px solid var(--line-2); }
+.iax-input i { font-style: normal; }
+.iax-input b { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #0E7F7E; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .iax-chat { transform: none; } .iax-chat::before { animation: none; } }
+@media (max-width: 900px) { .iax-chat { transform: none; } }
