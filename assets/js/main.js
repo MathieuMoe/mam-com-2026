@@ -139,13 +139,14 @@ const openMenu = () => {
     menuBtn.setAttribute('aria-expanded', 'true');
     lenis?.stop();
     requestAnimationFrame(() => menu.classList.add('is-open'));
-    setCyl(Math.max(0, menuItems.findIndex((a) => a.getAttribute('href') === `#${activeSection}`)));
+    // grouped entries (extensions, EduVerse) also light up for each of their sub-sections
+    setCyl(Math.max(0, menuItems.findIndex((a) => a.getAttribute('href') === `#${activeSection}` || (a.dataset.group || '').split(' ').includes(activeSection))));
     if (motion) {
         gsap.fromTo(menuItems, { yPercent: 110, rotateX: -80, opacity: 0 }, { yPercent: 0, rotateX: 0, opacity: 1, duration: 1, ease: 'expo.out', stagger: 0.045, delay: 0.15 });
         gsap.fromTo('.menu-stage', { scale: 0.6, opacity: 0, rotateZ: -10 }, { scale: 1, opacity: 1, rotateZ: 0, duration: 1.3, ease: 'expo.out', delay: 0.2, clearProps: 'transform,translate,rotate,scale,opacity' });   // animate the stage, never the cylinder (its transform holds the hover rotation)
         gsap.fromTo('.menu-foot > *', { y: 20, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.05, duration: 0.8, ease: 'expo.out', delay: 0.4 });
     }
-    setTimeout(() => menuItems[0]?.focus({ preventScroll: true }), 400);
+    setTimeout(() => menuItems[menuCur]?.focus({ preventScroll: true }), 400);   // keep the current section's entry in front
     track('menu_open');
 };
 const closeMenu = (then) => {

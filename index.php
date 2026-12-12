@@ -100,6 +100,18 @@ $works = [
     ['w5', 7, ['Illustrator', 'InDesign', 'After Effects', 'Lightroom'], 'brand'],
 ];
 $sections = ['manifesto', 'services', 'nabbu', 'iassistant', 'iadoctor', 'iasocial', 'eduverse', 'suite', 'work', 'journey', 'method', 'skills', 'ask', 'contact'];
+// Main menu: the WordPress extensions and EduVerse are grouped so the list fits on one screen.
+// Each entry: anchor, label, description, glyph, sub-links [anchor => label].
+$menu = [];
+foreach (['manifesto' => '◐', 'services' => '✦', 'nabbu' => '🎓', 'ext' => '✳', 'edu' => '◆', 'work' => '▲', 'journey' => '➝', 'method' => '⬡', 'skills' => '✺', 'ask' => '❖', 'contact' => '✉'] as $mid => $glyph) {
+    if ($mid === 'ext') {
+        $menu[] = ['iassistant', $X['grp']['ext'], $X['grp']['ext_d'], $glyph, ['iassistant' => $X['sec']['iassistant'], 'iadoctor' => $X['sec']['iadoctor'], 'iasocial' => $X['sec']['iasocial']]];
+    } elseif ($mid === 'edu') {
+        $menu[] = ['eduverse', $X['grp']['edu'], $X['grp']['edu_d'], $glyph, ['eduverse' => $X['grp']['demo'], 'suite' => $X['sec']['suite']]];
+    } else {
+        $menu[] = [$mid, $X['sec'][$mid], $X['secd'][$mid], $glyph, []];
+    }
+}
 $W = $C['work'];
 $NB = $X['nabbu'];
 // Nabbü screenshots: drop images in assets/img/nabbu/ (01-dashboard.webp, 02-alumnos.webp…), they appear automatically
@@ -254,19 +266,19 @@ echo json_encode([
         <nav class="menu-list" aria-label="Main">
             <p class="menu-kicker"><?= $e($X['explore']) ?></p>
             <ol>
-                <?php foreach ($sections as $i => $id): ?>
-                <li style="--k:<?= $i ?>"><a href="#<?= $id ?>" data-menu-item="<?= $i ?>"><span class="mi-n"><?= sprintf('%02d', $i + 1) ?></span><span class="mi-t" data-text="<?= $e($X['sec'][$id]) ?>"><?= $e($X['sec'][$id]) ?></span><span class="mi-d"><?= $e($X['secd'][$id]) ?></span></a></li>
+                <?php foreach ($menu as $i => [$id, $label, $desc, $glyph, $subs]): ?>
+                <li style="--k:<?= $i ?>"<?= $subs ? ' class="has-sub"' : '' ?>><a href="#<?= $id ?>" data-menu-item="<?= $i ?>"<?= $subs ? ' data-group="' . $e(implode(' ', array_keys($subs))) . '"' : '' ?>><span class="mi-n"><?= sprintf('%02d', $i + 1) ?></span><span class="mi-t" data-text="<?= $e($label) ?>"><?= $e($label) ?></span><?php if (!$subs): ?><span class="mi-d"><?= $e($desc) ?></span><?php endif; ?></a><?php if ($subs): ?><span class="mi-sub"><?php foreach ($subs as $sid => $slabel): ?><a href="#<?= $sid ?>"><?= $e($slabel) ?></a><?php endforeach; ?></span><?php endif; ?></li>
                 <?php endforeach; ?>
             </ol>
         </nav>
         <div class="menu-stage" aria-hidden="true">
-            <div class="menu-cyl" data-menu-cyl style="--n:<?= count($sections) ?>">
-                <?php foreach ($sections as $i => $id): ?>
+            <div class="menu-cyl" data-menu-cyl style="--n:<?= count($menu) ?>">
+                <?php foreach ($menu as $i => [$id, $label, $desc, $glyph]): ?>
                 <a href="#<?= $id ?>" class="mc" data-mc="<?= $i ?>" tabindex="-1" style="--k:<?= $i ?>;--c:var(--s<?= ($i % 7) + 1 ?>)">
                     <span class="mc-n"><?= sprintf('%02d', $i + 1) ?></span>
-                    <span class="mc-glyph"><?= ['◐', '✦', '🎓', '✳', '✚', '◎', '◆', '▦', '▲', '➝', '⬡', '✺', '❖', '✉'][$i] ?? '•' ?></span>
-                    <b><?= $e($X['sec'][$id]) ?></b>
-                    <small><?= $e($X['secd'][$id]) ?></small>
+                    <span class="mc-glyph"><?= $glyph ?></span>
+                    <b><?= $e($label) ?></b>
+                    <small><?= $e($desc) ?></small>
                     <span class="mc-go" aria-hidden="true">→</span>
                 </a>
                 <?php endforeach; ?>
