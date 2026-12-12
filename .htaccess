@@ -22,6 +22,19 @@ DirectoryIndex index.php index.html
     # Private folders
     RewriteRule ^(app|sql)(/|$) - [F,L]
 
+    # Version control folders and files (.git/HEAD, .git/config, objects…), anywhere
+    RewriteRule (^|/)\.(git|svn|hg)(/|$) - [F,L]
+
+    # Old version: its admin panel and its PHP API are closed (the static page stays)
+    #   its admin shared the session storage with /admin/ and did not check the role
+    RewriteRule ^old_v1-02/(admin|api)(/|$) - [F,L]
+
+    # Claude Security reports, if the folder is ever uploaded
+    RewriteRule ^CLAUDE-SECURITY- - [F,L]
+
+    # sitemap generated from the pages that exist
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
     # /es  /en  /fr  → index.php?lang=xx (query string kept for ?c=slug)
     RewriteRule ^(es|en|fr)$ $1/ [R=301,L]
     RewriteRule ^(es|en|fr)/$ index.php?lang=$1 [QSA,L]
@@ -30,15 +43,21 @@ DirectoryIndex index.php index.html
     RewriteRule ^(es|en|fr)/my-iassistant/?$ my-iassistant.php?lang=$1 [QSA,L]
     RewriteRule ^(es|en|fr)/my-iassistant/pricing/?$ my-iassistant.php?lang=$1&view=pricing [QSA,L]
     RewriteRule ^my-iassistant(-pro)?/?$ my-iassistant.php [QSA,L]
+    RewriteRule ^my-iassistant/pricing/?$ my-iassistant.php?view=pricing [QSA,L]
+
+    # MyIASocial product page (home page of the Google / Meta OAuth app)
+    RewriteRule ^(es|en|fr)/myiasocial/?$ my-ia-social.php?lang=$1 [QSA,L]
+    RewriteRule ^(myiasocial|my-ia-social)/?$ my-ia-social.php [QSA,L]
 
     # My IA Doctor product page (+ /my-ia-doctor-pro: link from the free WordPress plugin)
     RewriteRule ^(es|en|fr)/my-ia-doctor/?$ my-ia-doctor.php?lang=$1 [QSA,L]
     RewriteRule ^(es|en|fr)/my-ia-doctor/pricing/?$ my-ia-doctor.php?lang=$1&view=pricing [QSA,L]
     RewriteRule ^my-ia-doctor(-pro)?/?$ my-ia-doctor.php [QSA,L]
+    RewriteRule ^my-ia-doctor/pricing/?$ my-ia-doctor.php?view=pricing [QSA,L]
 </IfModule>
 
 # Never serve these (anywhere, /old_v1-02/ included)
-<FilesMatch "(\.sql|\.md|\.env|\.git.*|config(\.sample)?\.php|bootstrap\.php|^_LEEME.*|\.ps1)$">
+<FilesMatch "(\.sql|\.md|\.env|\.git.*|\.claude.*|config(\.sample)?\.php|bootstrap\.php|^_LEEME.*|\.ps1)$">
     Require all denied
 </FilesMatch>
 
@@ -72,4 +91,6 @@ DirectoryIndex index.php index.html
 </IfModule>
 AddType font/woff2 .woff2
 AddType image/webp .webp
+AddType application/manifest+json .webmanifest
+AddType text/plain .txt
 AddType text/javascript .js

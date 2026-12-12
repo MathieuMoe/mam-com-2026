@@ -127,10 +127,14 @@ menu?.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); menuStep(1); }
     else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); menuStep(-1); }
 });
+// while the menu is open, the page behind it can't be reached by Tab, pointer or screen readers (the menu button stays live to close it)
+const behindMenu = () => [$('.skip'), $('main'), $('footer.ft'), $('.nav .logo'), ...$$('.nav-tools > :not([data-menu])')].filter(Boolean);
+const setBehindInert = (on) => behindMenu().forEach((el) => { el.inert = on; });
 const openMenu = () => {
     if (menuOpen) return;
     menuOpen = true;
     menu.hidden = false;
+    setBehindInert(true);
     root.classList.add('menu-open');
     menuBtn.setAttribute('aria-expanded', 'true');
     lenis?.stop();
@@ -147,6 +151,7 @@ const openMenu = () => {
 const closeMenu = (then) => {
     if (!menuOpen) { then?.(); return; }
     menuOpen = false;
+    setBehindInert(false);
     menu.classList.remove('is-open');
     root.classList.remove('menu-open');
     menuBtn.setAttribute('aria-expanded', 'false');
@@ -178,7 +183,7 @@ addEventListener('scroll', () => {
     $('.progress').style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`;
 }, { passive: true });
 const nowN = $('[data-now-n]'), nowT = $('[data-now-t]'), nowWrap = $('.nav-now');
-const numbers = { top: '00', manifesto: '01', services: '02', nabbu: '03', iassistant: '03b', eduverse: '04', suite: '04b', work: '05', journey: '06', method: '07', skills: '08', ask: '09', contact: '10' };
+const numbers = { top: '00', manifesto: '01', services: '02', nabbu: '03', iassistant: '03b', iadoctor: '03c', iasocial: '03d', eduverse: '04', suite: '04b', work: '05', journey: '06', method: '07', skills: '08', ask: '09', contact: '10' };
 const seen = new Set();
 const secIo = new IntersectionObserver((entries) => entries.forEach((en) => {
     if (!en.isIntersecting) return;
@@ -250,15 +255,15 @@ const openCv = () => { window.open(LINKS.cv, '_blank', 'noopener'); };
             else if (bot > list.scrollTop + list.clientHeight - 8) list.scrollTop = bot - list.clientHeight + 8;
         }
     };
-    const open = () => { pal.hidden = false; input.value = ''; sel = 0; render(); lenis?.stop(); setTimeout(() => input.focus(), 20); track('palette_open'); };
-    const close = () => { pal.hidden = true; if (!menuOpen) lenis?.start(); };
+    const open = () => { if (pal.open) return; input.value = ''; sel = 0; render(); pal.showModal(); input.focus(); lenis?.stop(); track('palette_open'); };
+    const close = () => { if (pal.open) pal.close(); };
+    pal.addEventListener('close', () => { if (!menuOpen) lenis?.start(); });
     const run = (i) => { const a = filtered[i]; if (!a) return; close(); closeMenu(); a[2](); track('palette_cmd', a[0]); };
     $('[data-palette-open]').addEventListener('click', open);
     addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.hidden ? open() : close(); return; }
-        if (pal.hidden) { if (e.key === 'Escape' && menuOpen) { closeMenu(); menuBtn.focus(); } return; }
-        if (e.key === 'Escape') close();
-        else if (e.key === 'ArrowDown') { sel = (sel + 1) % Math.max(1, filtered.length); render(); e.preventDefault(); }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.open ? close() : open(); return; }
+        if (!pal.open) { if (e.key === 'Escape' && menuOpen) { closeMenu(); menuBtn.focus(); } return; }
+        if (e.key === 'ArrowDown') { sel = (sel + 1) % Math.max(1, filtered.length); render(); e.preventDefault(); }
         else if (e.key === 'ArrowUp') { sel = (sel - 1 + filtered.length) % Math.max(1, filtered.length); render(); e.preventDefault(); }
         else if (e.key === 'Enter') run(sel);
     });
@@ -435,16 +440,24 @@ void main(){
 /* ---------------- Intro + scroll animations ---------------- */
 async function intro() {
     if (!motion) { root.classList.add('ready'); return; }
-    const num = $('[data-loader-num]'), bars = $$('.prism i'), n = { v: 0 };
-    const tl0 = gsap.timeline();
-    tl0.to(n, { v: 100, duration: 1.5, ease: 'power2.inOut', onUpdate: () => { num.textContent = Math.round(n.v); } }, 0)
-        .to(bars, { '--p': 1, duration: 0.9, ease: 'expo.out', stagger: 0.07 }, 0.25);
-    await Promise.all([document.fonts.ready, tl0.then()]);
+    const skip = root.classList.contains('no-loader');
+    const fonts = Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, skip ? 400 : 1200))]);
+    if (skip) {
+        await fonts;
+    } else {
+        const num = $('[data-loader-num]'), bars = $$('.prism i'), n = { v: 0 };
+        const tl0 = gsap.timeline();
+        tl0.to(n, { v: 100, duration: 0.9, ease: 'power2.inOut', onUpdate: () => { num.textContent = Math.round(n.v); } }, 0)
+            .to(bars, { '--p': 1, duration: 0.6, ease: 'expo.out', stagger: 0.04 }, 0.1);
+        await Promise.all([fonts, tl0.then()]);
+    }
     root.classList.add('ready');
+    // no loader (safety net: main.js arrived after 4 s): the hero is already on screen, don't hide it to replay the entrance
+    if (skip) { gsap.set('.loader', { display: 'none' }); return; }
     gsap.set('.hl-in', { yPercent: 115, rotate: 4 });
     gsap.set('.hero [data-in]', { opacity: 0, y: 30 });
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    tl.to('.loader', { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut' })
+    tl.to('.loader', { clipPath: 'inset(0 0 100% 0)', duration: 0.8, ease: 'expo.inOut' })
         .set('.loader', { display: 'none' })
         .to('.hl-in', { yPercent: 0, rotate: 0, duration: 1.5, stagger: 0.12 }, '-=0.45')
         .to('.hero [data-in]', { opacity: 1, y: 0, duration: 1.1, stagger: 0.08 }, '-=1.2')
@@ -942,12 +955,12 @@ if (!wide || !motion) {
     if (!box) return;
     const btn = $('.ls-btn', box), items = $$('.ls-menu a', box);
     const set = (open) => { box.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); };
-    btn.addEventListener('click', (e) => { e.stopPropagation(); const open = !box.classList.contains('is-open'); set(open); if (open) (items.find((a) => !a.hasAttribute('aria-current')) || items[0]).focus(); });
+    btn.addEventListener('click', (e) => { e.stopPropagation(); const open = !box.classList.contains('is-open'); set(open); if (open) { const to = items.find((a) => !a.hasAttribute('aria-current')) || items[0]; requestAnimationFrame(() => requestAnimationFrame(() => to.focus())); } });   // 2 frames: the list is still visibility:hidden on the first one (transition)
     document.addEventListener('click', (e) => { if (!box.contains(e.target)) set(false); });
     box.addEventListener('keydown', (e) => {
         const i = items.indexOf(document.activeElement);
         if (e.key === 'Escape') { set(false); btn.focus(); }
-        else if (e.key === 'ArrowDown') { e.preventDefault(); if (!box.classList.contains('is-open')) set(true); items[(i + 1) % items.length].focus(); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); const next = items[(i + 1) % items.length]; if (!box.classList.contains('is-open')) { set(true); requestAnimationFrame(() => requestAnimationFrame(() => next.focus())); } else next.focus(); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
     });
 })();
@@ -1029,12 +1042,53 @@ $$('[data-suggest]').forEach((b) => b.addEventListener('click', () => { ask(b.te
 
 /* ---------------- Contact form ---------------- */
 const form = $('[data-contact]');
+/* Per-field validation (native constraints + :user-invalid). aria-invalid / aria-describedby follow the visible state;
+   an error that appears when leaving a field is announced once through one polite live region. */
+(() => {
+    const fields = $$('input, textarea', form).filter((el) => el.dataset.error);
+    const announcer = Object.assign(document.createElement('div'), { className: 'sr' });
+    announcer.setAttribute('aria-live', 'polite');
+    form.append(announcer);
+    let timer;
+    const spoken = (node) => { const c = node.cloneNode(true); c.querySelectorAll('[role="img"][aria-label]').forEach((n) => n.replaceWith(`${n.getAttribute('aria-label')}: `)); return c.textContent.replace(/\s+/g, ' ').trim(); };
+    const announced = new WeakSet();
+    const sync = (el, announce = false) => {
+        if (el.required) el.setCustomValidity(el.value && !el.value.trim() ? ' ' : '');   // spaces only = empty
+        const bad = el.matches(':user-invalid');
+        el.setAttribute('aria-invalid', String(bad));
+        const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== el.dataset.error);
+        if (bad) ids.push(el.dataset.error);
+        ids.length ? el.setAttribute('aria-describedby', ids.join(' ')) : el.removeAttribute('aria-describedby');
+        if (!bad) { announced.delete(el); return; }
+        if (announce && !announced.has(el)) {
+            announced.add(el);
+            clearTimeout(timer); announcer.textContent = '';
+            timer = setTimeout(() => { announcer.textContent = `${spoken(el.labels[0].querySelector('span'))}: ${spoken(document.getElementById(el.dataset.error))}`; }, 500);
+        }
+    };
+    fields.forEach((el) => {
+        sync(el);
+        el.addEventListener('blur', () => sync(el, true));
+        el.addEventListener('change', () => sync(el, true));
+        el.addEventListener('input', () => sync(el));
+        // failed send: our message replaces the browser bubble; focus goes to the first wrong field (its error is read with it)
+        el.addEventListener('invalid', (e) => {
+            e.preventDefault();
+            announced.add(el);
+            requestAnimationFrame(() => sync(el));
+            if (fields.find((f) => !f.validity.valid) === el) { el.focus({ preventScroll: true }); goTo(el.closest('.field-wrap')); }
+        });
+    });
+    form.addEventListener('reset', () => setTimeout(() => fields.forEach((el) => sync(el))));
+    // the spaces-only rule must be set before the browser validates the submit
+    form.addEventListener('click', (e) => { if (e.target.closest('[type="submit"]')) fields.forEach((el) => sync(el)); }, true);
+})();
 form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const status = $('[data-form-status]');
     status.className = 'form-status';
     const data = Object.fromEntries(new FormData(form));
-    if (!data.name?.trim() || !data.message?.trim() || !/^\S+@\S+\.\S+$/.test(data.email || '')) { status.textContent = T.invalid; status.classList.add('err'); return; }
+
     status.textContent = T.sending;
     const btn = $('button[type="submit"]', form);
     btn.disabled = true;

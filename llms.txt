@@ -1,0 +1,31 @@
+# Mathieu Moreau — design × code × AI
+
+> Portfolio of Mathieu Moreau, a Full Stack .NET developer and UI/UX designer with almost 20 years of web experience, who designs and builds web applications end to end, now with AI. Available for remote work, in French, Spanish and English.
+
+Mathieu Moreau started as a UI/UX and graphic designer, then learned to build what he designed. He works in C#, ASP.NET (Core, MVC, WebForms), SQL Server, Docker and Git on the back end, and Figma, design systems and accessible front ends on the design side. From 2024 to 2026 he designed and built version 2 of Nabbü, a Spanish SaaS platform for academies and training centres. He also builds AI products for WordPress, PrestaShop and education. The site is available in French (/fr/), English (/en/) and Spanish (/es/).
+
+## Profile
+
+- [Portfolio (English)](https://mam-com.com/en/): Services, projects, career since 2006, skills, AI assistant and contact form.
+- [Portfolio (Français)](https://mam-com.com/fr/): Version française du portfolio.
+- [Portfolio (Español)](https://mam-com.com/es/): Versión en español del portfolio.
+- [CV (PDF, English)](https://mam-com.com/api/cv.php?cv=en): Downloadable résumé.
+
+## Products
+
+- [My IAssistant](https://mam-com.com/en/my-iassistant/): WordPress plugin and PrestaShop module, an AI assistant that knows the site, answers visitors, takes bookings and orders, and hands over to a human. Free and Pro versions.
+- [My IA Doctor](https://mam-com.com/en/my-ia-doctor/): WordPress plugin and PrestaShop module, an AI agent that diagnoses and fixes site problems with a restore point and automatic rollback. Free and Pro versions.
+- [MyIASocial](https://mam-com.com/en/myiasocial/): WordPress plugin that creates, schedules and publishes social media posts with AI (Facebook, Instagram, Threads, YouTube, TikTok, LinkedIn, Pinterest, X, Bluesky, Mastodon), answers comments and measures visits and sales. Free and Pro versions.
+- [MyIASocial](https://mam-com.com/en/myiasocial/): WordPress plugin that creates, schedules and publishes social media content with AI (Facebook, Instagram, Threads, YouTube, TikTok, LinkedIn, Pinterest, X) and measures results with Google Analytics and Search Console.
+- [My IA Doctor pricing](https://mam-com.com/en/my-ia-doctor/pricing/): Free and Pro plans.
+- [My IAssistant pricing](https://mam-com.com/en/my-iassistant/pricing/): Free and Pro plans.
+
+## Open source
+
+- [EduVerse AI](https://github.com/MathieuMoe/eduverse-ia): Educational platform with an AI tutor that adapts to each student (C#, .NET, ASP.NET Core, EF Core).
+- [All code on GitHub](https://github.com/MathieuMoe): EduVerse suite and other projects.
+
+## Contact
+
+- [LinkedIn](https://www.linkedin.com/in/mathieu-moreau-045b26114/)
+- [Contact form](https://mam-com.com/en/#contact)

@@ -32,6 +32,7 @@ $C = t_all($lang);                                // toolbox, assistant, recruit
 $X = (require APP_DIR . '/i18n/extra.php')[$lang];
 $IA = (require APP_DIR . '/i18n/iassistant.php')[$lang];
 $ID = (require APP_DIR . '/i18n/iadoctor.php')[$lang];
+$IS = (require APP_DIR . '/i18n/iasocial.php')[$lang];
 $p = require APP_DIR . '/profile.php';
 $base = v2_url();
 $canonical = $base . '/' . $lang . '/';
@@ -88,7 +89,7 @@ $js = $UI + [
 ];
 $jobs = [
     ['2006', 'Just Search', 'j1', null], ['2009', 'Linkeo', 'j2', null], ['2009', 'j3t', 'j3', 'key'], ['2014', 'Linkeo', 'j4', null],
-    ['2017', 'j5t', 'j5', 'key'], ['2019', 'Grupo Peralada', 'j6', null], ['2024', 'Nabbü', 'j7', 'now'],
+    ['2017', 'j5t', 'j5', 'key'], ['2019', 'Grupo Peralada', 'j6', null], ['2024', 'Nabbü', 'j7', null],
 ];
 // spectrum colour index per card (1 red … 7 violet)
 $works = [
@@ -98,7 +99,7 @@ $works = [
     ['w4', 2, ['WordPress', 'Prestashop', 'SEO', 'Marketing'], 'sites'],
     ['w5', 7, ['Illustrator', 'InDesign', 'After Effects', 'Lightroom'], 'brand'],
 ];
-$sections = ['manifesto', 'services', 'nabbu', 'iassistant', 'iadoctor', 'eduverse', 'suite', 'work', 'journey', 'method', 'skills', 'ask', 'contact'];
+$sections = ['manifesto', 'services', 'nabbu', 'iassistant', 'iadoctor', 'iasocial', 'eduverse', 'suite', 'work', 'journey', 'method', 'skills', 'ask', 'contact'];
 $W = $C['work'];
 $NB = $X['nabbu'];
 // Nabbü screenshots: drop images in assets/img/nabbu/ (01-dashboard.webp, 02-alumnos.webp…), they appear automatically
@@ -110,16 +111,35 @@ foreach (glob(__DIR__ . '/assets/img/nabbu/*.{webp,png,jpg,jpeg}', GLOB_BRACE) ?
     $nbShots[] = ['src' => $A . '/img/nabbu/' . rawurlencode(basename($f)) . '?v=' . filemtime($f), 'cap' => $cap, 'w' => $size[0], 'h' => $size[1]];
 }
 $SV = $C['services'];
+// Contact form: per-field error messages
+$FE = [
+    'fr' => ['icon' => 'Erreur', 'name' => 'Indiquez votre nom.', 'email' => 'Adresse e-mail invalide (ex. nom@domaine.com).', 'message' => 'Écrivez votre message.'],
+    'en' => ['icon' => 'Error', 'name' => 'Please enter your name.', 'email' => 'Invalid email address (e.g. name@domain.com).', 'message' => 'Please write your message.'],
+    'es' => ['icon' => 'Error', 'name' => 'Indica tu nombre.', 'email' => 'Correo electrónico no válido (ej. nombre@dominio.com).', 'message' => 'Escribe tu mensaje.'],
+][$lang];
+$ferr = fn(string $k): string => '<p class="field-err" id="err-' . $k . '"><span role="img" aria-label="' . h($FE['icon']) . '">⚠</span> ' . h($FE[$k]) . '</p>';
 $EX = $C['experience'];
 header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
+// Content-Security-Policy: a per-request nonce for our own <script> tags ('strict-dynamic' lets them load the rest)
+$nonce = base64_encode(random_bytes(16));
+header("Content-Security-Policy: default-src 'self'; script-src 'nonce-{$nonce}' 'strict-dynamic' 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'");
+if ($lang === 'fr') {
+    ob_start(static fn(string $html): string => preg_replace_callback(
+        '#<(script|style|pre|code|textarea)\b.*?</\1>|<[^>]*>|[^<]+#is',
+        static fn(array $m): string => $m[0][0] === '<' ? $m[0]
+            : preg_replace(['/(?<=\S)[ \x{00A0}]([?!:;»])/u', '/«[ \x{00A0}]/u'], ["\u{202F}$1", "«\u{202F}"], $m[0]),
+        $html
+    ) ?? $html);
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
 <title><?= $e(strip_tags($s('meta.title'))) ?></title>
 <meta name="description" content="<?= $e($C['meta']['description']) ?>">
 <meta name="author" content="Mathieu Moreau">
@@ -128,22 +148,50 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 <?php foreach (LANGS as $l): ?>
 <link rel="alternate" hreflang="<?= $l ?>" href="<?= $e($base . '/' . $l . '/') ?>">
 <?php endforeach; ?>
-<meta property="og:type" content="website">
+<link rel="alternate" hreflang="x-default" href="<?= $e($base . '/') ?>">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="Mathieu Moreau">
+<meta property="og:locale" content="<?= ['fr' => 'fr_FR', 'en' => 'en_GB', 'es' => 'es_ES'][$lang] ?>">
+<?php foreach (array_diff(LANGS, [$lang]) as $l): ?><meta property="og:locale:alternate" content="<?= ['fr' => 'fr_FR', 'en' => 'en_GB', 'es' => 'es_ES'][$l] ?>">
+<?php endforeach; ?>
+<meta property="profile:first_name" content="Mathieu">
+<meta property="profile:last_name" content="Moreau">
 <meta property="og:title" content="<?= $e(strip_tags($s('meta.title'))) ?>">
 <meta property="og:description" content="<?= $e($C['meta']['description']) ?>">
 <meta property="og:url" content="<?= $e($canonical) ?>">
-<meta property="og:image" content="<?= $e($base) ?>/assets/img/og.png">
+<meta property="og:image" content="<?= $e($base) ?>/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="<?= $e(strip_tags($s('meta.title'))) ?>">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="<?= $A ?>/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <?php if (empty(config()['v2']['index'])): ?><meta name="robots" content="noindex, follow"><?php endif; ?>
 <link rel="icon" href="<?= $A ?>/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="<?= $A ?>/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="<?= $A ?>/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= $A ?>/css/main.css?v=<?= $v('/assets/css/main.css') ?>">
-<script>try{var t=localStorage.getItem('v2theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
-<script type="application/ld+json"><?= json_encode([
-    '@context' => 'https://schema.org', '@type' => 'Person', 'name' => $p['name'], 'url' => $canonical,
-    'jobTitle' => 'Full Stack .NET Developer & UI/UX Designer', 'sameAs' => [$p['github'], $p['linkedin']], 'knowsLanguage' => ['fr', 'en', 'es'],
-], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
+<script nonce="<?= $nonce ?>">(function(d){d.classList.add('js');try{var t=localStorage.getItem('v2theme');if(t)d.dataset.theme=t;if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('no-loader');}catch(e){}setTimeout(function(){if(!/(^| )(motion|no-motion|ready)( |$)/.test(d.className))d.classList.add('no-loader');},4000);})(document.documentElement);</script>
+<script type="application/ld+json" nonce="<?= $nonce ?>"><?php
+// ProfilePage + Person + WebSite: who the page is about, in a form search engines and AI assistants read directly
+$knows = [];
+foreach ($p['skills'] as $list) { foreach ($list as [$label]) { $knows[] = $label; } }
+echo json_encode([
+    '@context' => 'https://schema.org',
+    '@graph' => [
+        ['@type' => 'Person', '@id' => $base . '/#person', 'name' => $p['name'], 'givenName' => 'Mathieu', 'familyName' => 'Moreau',
+            'url' => $canonical, 'image' => $base . '/assets/img/avatar.jpg', 'email' => 'mailto:' . $p['email'],
+            'jobTitle' => strip_tags(explode(' — ', $s('meta.title'))[1] ?? 'Full Stack .NET Developer & UI/UX Designer'),
+            'description' => $C['meta']['description'], 'address' => ['@type' => 'PostalAddress', 'addressCountry' => 'FR'],
+            'knowsLanguage' => ['fr', 'es', 'en'], 'knowsAbout' => $knows, 'sameAs' => [$p['github'], $p['linkedin']]],
+        ['@type' => 'ProfilePage', '@id' => $canonical . '#page', 'url' => $canonical, 'name' => strip_tags($s('meta.title')),
+            'inLanguage' => $lang, 'mainEntity' => ['@id' => $base . '/#person'], 'isPartOf' => ['@id' => $base . '/#site'],
+            'dateModified' => date('c', max($v('/index.php'), (int)@filemtime(APP_DIR . '/content/' . $lang . '.php')))],
+        ['@type' => 'WebSite', '@id' => $base . '/#site', 'url' => $base . '/', 'name' => 'Mathieu Moreau', 'inLanguage' => ['fr', 'en', 'es'],
+            'publisher' => ['@id' => $base . '/#person']],
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
+?></script>
 </head>
 <body class="<?= $rec ? 'is-recruiter' : '' ?>" data-lang="<?= $lang ?>" data-for="<?= $e($rec['slug'] ?? '') ?>" data-base="<?= $e($B) ?>" data-lab="<?= $A ?>/js/lab3d.js?v=<?= $v('/assets/js/lab3d.js') ?>">
 <a class="skip" href="#main">Skip to content</a>
@@ -160,7 +208,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 
 <!-- ============ TOP BAR ============ -->
 <header class="nav" data-label="header.nav">
-    <a href="#top" class="logo magnetic" aria-label="Mathieu Moreau — design × code">
+    <a href="#top" class="logo magnetic">
         <svg class="logo-svg" viewBox="0 0 48 48" aria-hidden="true">
             <defs>
                 <linearGradient id="lgSpec" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
@@ -180,13 +228,13 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
         <span class="status-pill"><i></i><span><?= $s('nav.status') ?></span></span>
         <div class="lang-select" data-lang-select>
             <?php $langNames = ['fr' => 'Français', 'en' => 'English', 'es' => 'Español']; ?>
-            <button type="button" class="ls-btn" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu" aria-label="Language: <?= $e($langNames[$lang]) ?>">
+            <button type="button" class="ls-btn" aria-expanded="false" aria-controls="lang-menu">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>
-                <b><?= strtoupper($lang) ?></b><i class="ls-arrow" aria-hidden="true"></i>
+                <b><?= strtoupper($lang) ?></b><span class="sr"> — <?= $e($langNames[$lang]) ?> · Language / Langue / Idioma</span><i class="ls-arrow" aria-hidden="true"></i>
             </button>
-            <ul class="ls-menu" id="lang-menu" role="menu">
+            <ul class="ls-menu" id="lang-menu">
                 <?php foreach (['fr', 'en', 'es'] as $l): ?>
-                <li role="none"><a role="menuitem" href="<?= $B ?>/<?= $l ?>/<?= $e($recQs) ?>" hreflang="<?= $l ?>" lang="<?= $l ?>" data-track="lang_switch" data-value="<?= $l ?>"<?= $l === $lang ? ' aria-current="true"' : '' ?>><b><?= strtoupper($l) ?></b><span><?= $langNames[$l] ?></span><?= $l === $lang ? '<i aria-hidden="true">✓</i>' : '' ?></a></li>
+                <li><a href="<?= $B ?>/<?= $l ?>/<?= $e($recQs) ?>" hreflang="<?= $l ?>" lang="<?= $l ?>" data-track="lang_switch" data-value="<?= $l ?>"<?= $l === $lang ? ' aria-current="true"' : '' ?>><b><?= strtoupper($l) ?></b><span><?= $langNames[$l] ?></span><?= $l === $lang ? '<i aria-hidden="true">✓</i>' : '' ?></a></li>
                 <?php endforeach; ?>
             </ul>
         </div>
@@ -216,7 +264,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
                 <?php foreach ($sections as $i => $id): ?>
                 <a href="#<?= $id ?>" class="mc" data-mc="<?= $i ?>" tabindex="-1" style="--k:<?= $i ?>;--c:var(--s<?= ($i % 7) + 1 ?>)">
                     <span class="mc-n"><?= sprintf('%02d', $i + 1) ?></span>
-                    <span class="mc-glyph"><?= ['◐', '✦', '🎓', '✳', '✚', '◆', '▦', '▲', '➝', '⬡', '✺', '❖', '✉'][$i] ?? '•' ?></span>
+                    <span class="mc-glyph"><?= ['◐', '✦', '🎓', '✳', '✚', '◎', '◆', '▦', '▲', '➝', '⬡', '✺', '❖', '✉'][$i] ?? '•' ?></span>
                     <b><?= $e($X['sec'][$id]) ?></b>
                     <small><?= $e($X['secd'][$id]) ?></small>
                     <span class="mc-go" aria-hidden="true">→</span>
@@ -490,6 +538,39 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
                     <h3><?= $e($ID['role']) ?></h3>
                     <ol><?php foreach ($ID['points'] as $i => $pt): ?><li style="--c:var(--s<?= [3, 5, 1, 6][$i] ?? 5 ?>)"><span><?= sprintf('%02d', $i + 1) ?></span><?= $e($pt) ?></li><?php endforeach; ?></ol>
                     <div class="chips nb-stack"><?php foreach ($ID['stack'] as $st): ?><span><?= $e($st) ?></span><?php endforeach; ?></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ 03d MYIASOCIAL: WordPress social media AI plugin ============ -->
+<section class="section iax" id="iasocial" data-label="section#iasocial">
+    <div class="wrap">
+        <div class="nb-grid">
+            <div class="nb-copy">
+                <p class="eyebrow"><span>03d</span> <?= $e($IS['kicker']) ?></p>
+                <h2 class="title" data-split><?= $em($IS['title']) ?></h2>
+                <p class="sub"><?= $e($IS['sub']) ?></p>
+                <ul class="nb-modules" data-stagger><?php foreach ($IS['modules'] as $i => $m): ?><li style="--c:var(--s<?= (($i + 5) % 7) + 1 ?>)"><?= $e($m) ?></li><?php endforeach; ?></ul>
+                <div class="iax-cta">
+                    <a href="<?= $e($B . '/' . $lang . '/myiasocial/' . $recQs) ?>" class="btn btn-rainbow magnetic" data-track="iasocial_page" data-cursor="Go"><span class="btn-txt" data-text="<?= $e($IS['cta']) ?>"><?= $e($IS['cta']) ?></span><span class="btn-ico" aria-hidden="true">→</span></a>
+                    <a href="#contact" class="btn btn-ghost magnetic" data-track="iasocial_demo"><span class="btn-txt" data-text="<?= $e($IS['cta2']) ?>"><?= $e($IS['cta2']) ?></span><span class="btn-ico" aria-hidden="true">↓</span></a>
+                </div>
+            </div>
+            <div class="iax-side">
+                <div class="iax-chat" data-in aria-hidden="true">
+                    <div class="iax-head"><span class="iax-av">✦</span><div><b><?= $e($IS['chat']['name']) ?></b><small><i></i><?= $e($IS['chat']['status']) ?></small></div><span class="iax-a11y" title="<?= $e($IS['chat']['a11y']) ?>">AI</span></div>
+                    <div class="iax-body">
+                        <p class="iax-msg iax-user"><?= $e($IS['chat']['q']) ?></p>
+                        <p class="iax-msg iax-bot"><?= preg_replace('/\*\*(.+?)\*\*/', '<b>$1</b>', $e($IS['chat']['a'])) ?><span class="iax-btn"><?= $e($IS['chat']['btn']) ?></span></p>
+                    </div>
+                    <div class="iax-input"><span><?= $e($IS['chat']['ph']) ?></span><i>📅</i><b>➤</b></div>
+                </div>
+                <div class="nb-role" data-in>
+                    <h3><?= $e($IS['role']) ?></h3>
+                    <ol><?php foreach ($IS['points'] as $i => $pt): ?><li style="--c:var(--s<?= [2, 6, 4, 1][$i] ?? 5 ?>)"><span><?= sprintf('%02d', $i + 1) ?></span><?= $e($pt) ?></li><?php endforeach; ?></ol>
+                    <div class="chips nb-stack"><?php foreach ($IS['stack'] as $st): ?><span><?= $e($st) ?></span><?php endforeach; ?></div>
                 </div>
             </div>
         </div>
@@ -859,7 +940,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
                 <a <?= $cvAttr ?> class="magnetic">↗ CV (PDF)</a>
             </div>
         </div>
-        <form class="form" data-contact novalidate>
+        <form class="form" data-contact>
             <fieldset class="intent">
                 <legend><?= $s('form.intent') ?></legend>
                 <?php foreach (['job' => 'form.i1', 'freelance' => 'form.i2', 'private' => 'form.i3', 'other' => 'form.i4'] as $val => $key): ?>
@@ -867,11 +948,11 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
                 <?php endforeach; ?>
             </fieldset>
             <div class="row2">
-                <label class="field"><input name="name" required maxlength="120" placeholder=" " autocomplete="name"><span><?= $s('form.name') ?></span></label>
-                <label class="field"><input name="company" maxlength="120" placeholder=" " autocomplete="organization" value="<?= $e($rec['company'] ?? '') ?>"><span><?= $s('form.company') ?></span></label>
+                <div class="field-wrap"><label class="field"><input name="name" required maxlength="120" placeholder=" " autocomplete="name" data-error="err-name"><span><?= $s('form.name') ?></span></label><?= $ferr('name') ?></div>
+                <div class="field-wrap"><label class="field"><input name="company" maxlength="120" placeholder=" " autocomplete="organization" value="<?= $e($rec['company'] ?? '') ?>"><span><?= $s('form.company') ?></span></label></div>
             </div>
-            <label class="field"><input name="email" type="email" required maxlength="190" placeholder=" " autocomplete="email"><span><?= $s('form.email') ?></span></label>
-            <label class="field"><textarea name="message" required rows="4" maxlength="5000" placeholder=" "></textarea><span><?= $s('form.message') ?></span></label>
+            <div class="field-wrap"><label class="field"><input name="email" type="email" required maxlength="190" placeholder=" " autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" data-error="err-email"><span><?= $s('form.email') ?></span></label><?= $ferr('email') ?></div>
+            <div class="field-wrap"><label class="field"><textarea name="message" required rows="4" maxlength="5000" placeholder=" " data-error="err-message"></textarea><span><?= $s('form.message') ?></span></label><?= $ferr('message') ?></div>
             <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
             <input type="hidden" name="ts" value="<?= time() ?>">
             <button class="btn btn-rainbow btn-full magnetic" type="submit"><span class="btn-txt" data-text="<?= $e(strip_tags($s('form.send'))) ?>"><?= $s('form.send') ?></span><span class="btn-ico" aria-hidden="true">→</span></button>
@@ -886,7 +967,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
     <div class="ft-line" aria-hidden="true"></div>
     <div class="ft-grid">
         <div class="ft-id">
-            <a href="#top" class="ft-logo" aria-label="Mathieu Moreau">
+            <a href="#top" class="ft-logo">
                 <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="14" fill="#0E0E12"/><rect x="2" y="2" width="44" height="44" rx="14" fill="none" stroke="url(#lgSpec)" stroke-width="2.5"/><path d="M13 34V15l11 12 11-12v19" fill="none" stroke="url(#lgSpec)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38.5" cy="34" r="2.6" fill="#FFD21F"/></svg>
                 <span><b>Mathieu Moreau</b><small><?= $e($X['explore']) ?></small></span>
             </a>
@@ -921,13 +1002,13 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
     </div>
 </footer>
 
-<div class="palette" data-palette hidden>
-    <div class="palette-box" role="dialog" aria-modal="true" aria-label="Command palette">
-        <input type="text" data-palette-input autocomplete="off" placeholder="<?= $e($S['palette.ph'] ?? '') ?>">
+<dialog class="palette" data-palette aria-label="Command palette">
+    <div class="palette-box">
+        <input type="text" data-palette-input autocomplete="off" aria-label="<?= $e(strip_tags($S['palette.ph'] ?? 'Command')) ?>" placeholder="<?= $e($S['palette.ph'] ?? '') ?>">
         <ul data-palette-list data-lenis-prevent></ul>
         <p class="palette-foot"><kbd>↑</kbd><kbd>↓</kbd> <?= $s('palette.nav') ?> · <kbd>↵</kbd> <?= $s('palette.go') ?> · <kbd>Esc</kbd></p>
     </div>
-</div>
+</dialog>
 <div class="toast" data-toast role="status"></div>
 <dialog class="privacy" data-privacy-dialog>
     <h2><?= $e($C['privacy']['title']) ?></h2>
@@ -935,12 +1016,12 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
     <form method="dialog"><button class="btn btn-rainbow"><span class="btn-txt" data-text="OK">OK</span></button></form>
 </dialog>
 
-<script type="application/json" id="i18n"><?= json_encode($js, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
-<script type="application/json" id="links"><?= json_encode(['github' => $p['github'], 'linkedin' => $p['linkedin'], 'cv' => $cvUrl, 'classic' => '/old_v1-02/' . $recQs], JSON_UNESCAPED_SLASHES) ?></script>
-<script src="<?= $A ?>/vendor/gsap.min.js?v=3.13.0" defer></script>
-<script src="<?= $A ?>/vendor/ScrollTrigger.min.js?v=3.13.0" defer></script>
-<script src="<?= $A ?>/vendor/SplitText.min.js?v=3.13.0" defer></script>
-<script src="<?= $A ?>/vendor/lenis.min.js?v=1.3.4" defer></script>
-<script src="<?= $A ?>/js/main.js?v=<?= $v('/assets/js/main.js') ?>" type="module"></script>
+<script type="application/json" id="i18n" nonce="<?= $nonce ?>"><?= json_encode($js, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+<script type="application/json" id="links" nonce="<?= $nonce ?>"><?= json_encode(['github' => $p['github'], 'linkedin' => $p['linkedin'], 'cv' => $cvUrl, 'classic' => '/old_v1-02/' . $recQs], JSON_UNESCAPED_SLASHES) ?></script>
+<script src="<?= $A ?>/vendor/gsap.min.js?v=3.13.0" nonce="<?= $nonce ?>" defer></script>
+<script src="<?= $A ?>/vendor/ScrollTrigger.min.js?v=3.13.0" nonce="<?= $nonce ?>" defer></script>
+<script src="<?= $A ?>/vendor/SplitText.min.js?v=3.13.0" nonce="<?= $nonce ?>" defer></script>
+<script src="<?= $A ?>/vendor/lenis.min.js?v=1.3.4" nonce="<?= $nonce ?>" defer></script>
+<script src="<?= $A ?>/js/main.js?v=<?= $v('/assets/js/main.js') ?>" type="module" nonce="<?= $nonce ?>"></script>
 </body>
 </html>
