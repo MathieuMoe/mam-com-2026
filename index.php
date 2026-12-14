@@ -33,6 +33,7 @@ $X = (require APP_DIR . '/i18n/extra.php')[$lang];
 $IA = (require APP_DIR . '/i18n/iassistant.php')[$lang];
 $ID = (require APP_DIR . '/i18n/iadoctor.php')[$lang];
 $IS = (require APP_DIR . '/i18n/iasocial.php')[$lang];
+$IE = (require APP_DIR . '/i18n/iaecolo.php')[$lang]['home'];
 $p = require APP_DIR . '/profile.php';
 $base = v2_url();
 $canonical = $base . '/' . $lang . '/';
@@ -99,13 +100,13 @@ $works = [
     ['w4', 2, ['WordPress', 'Prestashop', 'SEO', 'Marketing'], 'sites'],
     ['w5', 7, ['Illustrator', 'InDesign', 'After Effects', 'Lightroom'], 'brand'],
 ];
-$sections = ['manifesto', 'services', 'nabbu', 'iassistant', 'iadoctor', 'iasocial', 'eduverse', 'suite', 'work', 'journey', 'method', 'skills', 'ask', 'contact'];
+$sections = ['manifesto', 'services', 'nabbu', 'iassistant', 'iadoctor', 'iasocial', 'iaecolo', 'eduverse', 'suite', 'work', 'journey', 'method', 'skills', 'ask', 'contact'];
 // Main menu: the WordPress extensions and EduVerse are grouped so the list fits on one screen.
 // Each entry: anchor, label, description, glyph, sub-links [anchor => label].
 $menu = [];
 foreach (['manifesto' => '◐', 'services' => '✦', 'nabbu' => '🎓', 'ext' => '✳', 'edu' => '◆', 'work' => '▲', 'journey' => '➝', 'method' => '⬡', 'skills' => '✺', 'ask' => '❖', 'contact' => '✉'] as $mid => $glyph) {
     if ($mid === 'ext') {
-        $menu[] = ['iassistant', $X['grp']['ext'], $X['grp']['ext_d'], $glyph, ['iassistant' => $X['sec']['iassistant'], 'iadoctor' => $X['sec']['iadoctor'], 'iasocial' => $X['sec']['iasocial']]];
+        $menu[] = ['iassistant', $X['grp']['ext'], $X['grp']['ext_d'], $glyph, ['iassistant' => $X['sec']['iassistant'], 'iadoctor' => $X['sec']['iadoctor'], 'iasocial' => $X['sec']['iasocial'], 'iaecolo' => $X['sec']['iaecolo']]];
     } elseif ($mid === 'edu') {
         $menu[] = ['eduverse', $X['grp']['edu'], $X['grp']['edu_d'], $glyph, ['eduverse' => $X['grp']['demo'], 'suite' => $X['sec']['suite']]];
     } else {
@@ -583,6 +584,39 @@ echo json_encode([
                     <h3><?= $e($IS['role']) ?></h3>
                     <ol><?php foreach ($IS['points'] as $i => $pt): ?><li style="--c:var(--s<?= [2, 6, 4, 1][$i] ?? 5 ?>)"><span><?= sprintf('%02d', $i + 1) ?></span><?= $e($pt) ?></li><?php endforeach; ?></ol>
                     <div class="chips nb-stack"><?php foreach ($IS['stack'] as $st): ?><span><?= $e($st) ?></span><?php endforeach; ?></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ 03e MYIAECOLO: WordPress carbon footprint / anti-greenwashing plugin ============ -->
+<section class="section iax" id="iaecolo" data-label="section#iaecolo">
+    <div class="wrap">
+        <div class="nb-grid">
+            <div class="nb-copy">
+                <p class="eyebrow"><span>03e</span> <?= $e($IE['kicker']) ?></p>
+                <h2 class="title" data-split><?= $em($IE['title']) ?></h2>
+                <p class="sub"><?= $e($IE['sub']) ?></p>
+                <ul class="nb-modules" data-stagger><?php foreach ($IE['modules'] as $i => $m): ?><li style="--c:var(--s<?= (($i + 3) % 7) + 1 ?>)"><?= $e($m) ?></li><?php endforeach; ?></ul>
+                <div class="iax-cta">
+                    <a href="<?= $e($B . '/' . $lang . '/myiaecolo/' . $recQs) ?>" class="btn btn-rainbow magnetic" data-track="iaecolo_page" data-cursor="Go"><span class="btn-txt" data-text="<?= $e($IE['cta']) ?>"><?= $e($IE['cta']) ?></span><span class="btn-ico" aria-hidden="true">→</span></a>
+                    <a href="<?= $e($B . '/' . $lang . '/myiaecolo/' . $recQs) ?>#tarifs" class="btn btn-ghost magnetic" data-track="iaecolo_pricing"><span class="btn-txt" data-text="<?= $e($IE['cta2']) ?>"><?= $e($IE['cta2']) ?></span><span class="btn-ico" aria-hidden="true">→</span></a>
+                </div>
+            </div>
+            <div class="iax-side">
+                <div class="iax-chat" data-in aria-hidden="true">
+                    <div class="iax-head"><span class="iax-av">🌿</span><div><b><?= $e($IE['chat']['name']) ?></b><small><i></i><?= $e($IE['chat']['status']) ?></small></div><span class="iax-a11y" title="<?= $e($IE['chat']['a11y']) ?>">✓</span></div>
+                    <div class="iax-body">
+                        <p class="iax-msg iax-user"><?= $e($IE['chat']['q']) ?></p>
+                        <p class="iax-msg iax-bot"><?= preg_replace('/\*\*(.+?)\*\*/', '<b>$1</b>', $e($IE['chat']['a'])) ?><span class="iax-btn"><?= $e($IE['chat']['btn']) ?></span></p>
+                    </div>
+                    <div class="iax-input"><span><?= $e($IE['chat']['ph']) ?></span><i>⚖️</i><b>➤</b></div>
+                </div>
+                <div class="nb-role" data-in>
+                    <h3><?= $e($IE['role']) ?></h3>
+                    <ol><?php foreach ($IE['points'] as $i => $pt): ?><li style="--c:var(--s<?= [4, 1, 5, 7][$i] ?? 4 ?>)"><span><?= sprintf('%02d', $i + 1) ?></span><?= $e($pt) ?></li><?php endforeach; ?></ol>
+                    <div class="chips nb-stack"><?php foreach ($IE['stack'] as $st): ?><span><?= $e($st) ?></span><?php endforeach; ?></div>
                 </div>
             </div>
         </div>

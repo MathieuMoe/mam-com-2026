@@ -1,0 +1,64 @@
+/* Page produit MyIAEcolo (s'appuie sur main.css, iassistant.css et myiasocial.css) */
+
+/* Lueurs du haut de page : vert, cyan, violet */
+.mye-hero .iaxp-glow i:nth-child(1) { background: var(--s4); }
+.mye-hero .iaxp-glow i:nth-child(2) { background: var(--s5); }
+.mye-hero .iaxp-glow i:nth-child(3) { background: var(--s7); }
+.mye-hero .title em { background: linear-gradient(90deg, var(--s4), var(--s5) 55%, var(--s7)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Pourquoi maintenant */
+.mye-why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+.mye-why article { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 1.6rem 1.5rem; overflow: hidden; }
+.mye-why article::after { content: ""; position: absolute; inset: auto -30% -60% auto; width: 70%; aspect-ratio: 1; border-radius: 50%; background: var(--c); filter: blur(60px); opacity: .14; pointer-events: none; }
+.mye-why span { font-size: 1.8rem; }
+.mye-why h3 { font-size: 1.3rem; margin: .5rem 0 .5rem; }
+.mye-why p { color: var(--soft); margin: 0; }
+
+/* Capture d'un document (attestation) : moins large */
+.mys-row.is-doc { grid-template-columns: 1fr .9fr; }
+.mys-row.is-doc.is-rev { grid-template-columns: .9fr 1fr; }
+.mye-gal { grid-template-columns: 1fr; max-width: 980px; margin: 0 auto; }
+
+/* Annuel / à vie */
+.mye-bill { display: inline-flex; gap: .25rem; padding: .3rem; border-radius: 99px; background: var(--card); border: 1px solid var(--line); margin: 0 0 1.6rem; }
+.mye-bill[hidden] { display: none; }
+.mye-bill button { border: 0; background: transparent; color: var(--soft); font: 600 .92rem var(--font); padding: .55rem 1.2rem; border-radius: 99px; cursor: pointer; }
+.mye-bill button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.mye-bill button:focus-visible { outline: 3px solid var(--s5); outline-offset: 2px; }
+
+/* Formules : gratuite + 3 licences */
+.mye-plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; align-items: stretch; }
+.mye-plan { position: relative; display: flex; flex-direction: column; gap: .4rem; padding: 1.9rem 1.5rem 1.6rem; border-radius: var(--r-lg, 24px); background: var(--card); border: 1px solid var(--line); }
+.mye-plan.is-main::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: var(--ring); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spin 6s linear infinite; pointer-events: none; }
+.mye-plan h3 { font-size: 1.45rem; margin: 0; }
+.mye-plan .iaxp-price b { font-size: 2.4rem; }
+.mye-plan .iaxp-plan-feats { flex: 1; margin-top: .6rem; }
+.mye-plan .btn { margin-top: auto; }
+.mye-pop { position: absolute; top: -.75rem; left: 1.2rem; margin: 0; font: 700 .7rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: #0E0E12; background: linear-gradient(135deg, var(--s4), var(--s5)); padding: .25rem .7rem; border-radius: 99px; }
+.mye-alt { color: var(--soft); font-size: .9rem; margin: 0; }
+.mye-l { display: none; }
+.mye-plans[data-bill-mode="life"] .mye-y { display: none; }
+.mye-plans[data-bill-mode="life"] .mye-l { display: block; }
+.mye-h3 { font-size: clamp(1.3rem, 1rem + 1vw, 1.7rem); margin: clamp(2.5rem, 6vw, 4rem) 0 1.2rem; }
+
+/* Feuille de route */
+.mye-road { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.mye-road article { position: relative; padding: 1.5rem 1.4rem 1.3rem; border-radius: 20px; border: 1.5px dashed color-mix(in srgb, var(--c) 45%, var(--line)); background: color-mix(in srgb, var(--c) 5%, var(--card)); }
+.mye-road span { font-size: 1.6rem; }
+.mye-road h3 { font-size: 1.15rem; margin: .4rem 0 .4rem; }
+.mye-road p { color: var(--soft); margin: 0; font-size: .95rem; }
+.mye-road .mye-soon { position: absolute; top: 1rem; right: 1rem; font: 700 .66rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--c); border: 1px solid currentColor; padding: .12rem .5rem; border-radius: 99px; }
+
+@media (max-width: 1100px) {
+    .mye-plans { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 960px) {
+    .mye-why, .mye-road { grid-template-columns: 1fr; }
+    .mys-row.is-doc, .mys-row.is-doc.is-rev { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+    .mye-plans { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+    .mye .iaxp-links { display: none; }
+}

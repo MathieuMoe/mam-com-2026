@@ -17,6 +17,7 @@ Mathieu Moreau started as a UI/UX and graphic designer, then learned to build wh
 - [My IA Doctor](https://mam-com.com/en/my-ia-doctor/): WordPress plugin and PrestaShop module, an AI agent that diagnoses and fixes site problems with a restore point and automatic rollback. Free and Pro versions.
 - [MyIASocial](https://mam-com.com/en/myiasocial/): WordPress plugin that creates, schedules and publishes social media posts with AI (Facebook, Instagram, Threads, YouTube, TikTok, LinkedIn, Pinterest, X, Bluesky, Mastodon), answers comments and measures visits and sales. Free and Pro versions.
 - [MyIASocial](https://mam-com.com/en/myiasocial/): WordPress plugin that creates, schedules and publishes social media content with AI (Facebook, Instagram, Threads, YouTube, TikTok, LinkedIn, Pinterest, X) and measures results with Google Analytics and Search Console.
+- [MyIAEcolo](https://mam-com.com/en/myiaecolo/): WordPress plugin that measures a site's carbon footprint with the Sustainable Web Design Model v4, recommends and applies reversible optimisations, and checks environmental claims against EU directive 2024/825 (anti-greenwashing), with a verifiable measurement certificate, RGESN declaration and SCI (ISO/IEC 21031) score. Free and Pro versions, pricing on the same page.
 - [My IA Doctor pricing](https://mam-com.com/en/my-ia-doctor/pricing/): Free and Pro plans.
 - [My IAssistant pricing](https://mam-com.com/en/my-iassistant/pricing/): Free and Pro plans.
 

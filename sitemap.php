@@ -10,6 +10,7 @@ $pages = [
     'my-iassistant/pricing/'=> __DIR__ . '/my-iassistant.php',
     'my-ia-doctor/'         => __DIR__ . '/my-ia-doctor.php',
     'myiasocial/'           => __DIR__ . '/my-ia-social.php',
+    'myiaecolo/'            => __DIR__ . '/myiaecolo.php',
     'my-ia-doctor/pricing/' => __DIR__ . '/my-ia-doctor.php',
 ];
 $x = fn(string $s): string => htmlspecialchars($s, ENT_XML1 | ENT_QUOTES, 'UTF-8');

@@ -49,6 +49,10 @@ DirectoryIndex index.php index.html
     RewriteRule ^(es|en|fr)/myiasocial/?$ my-ia-social.php?lang=$1 [QSA,L]
     RewriteRule ^(myiasocial|my-ia-social)/?$ my-ia-social.php [QSA,L]
 
+    # MyIAEcolo product page, pricing on the same page (+ /myiaecolo-pro and /pricing: links from the plugin)
+    RewriteRule ^(es|en|fr)/myiaecolo(/pricing)?/?$ myiaecolo.php?lang=$1 [QSA,L]
+    RewriteRule ^(myiaecolo|my-ia-ecolo)(-pro|/pricing)?/?$ myiaecolo.php [QSA,L]
+
     # My IA Doctor product page (+ /my-ia-doctor-pro: link from the free WordPress plugin)
     RewriteRule ^(es|en|fr)/my-ia-doctor/?$ my-ia-doctor.php?lang=$1 [QSA,L]
     RewriteRule ^(es|en|fr)/my-ia-doctor/pricing/?$ my-ia-doctor.php?lang=$1&view=pricing [QSA,L]
